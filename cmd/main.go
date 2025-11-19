@@ -2,8 +2,18 @@ package main
 
 import (
 	"creditcard/internal/validate"
+	"fmt"
+	"os"
 )
 
 func main() {
-	validate.IsValid("44004301803000034")
+	args := os.Args[1:]
+	if len(args) == 0 {
+		fmt.Println("No credit card numbers provided")
+		os.Exit(0)
+	}
+
+	if args[0] == "validate" {
+		validate.Validate(args[1:]...)
+	}
 }

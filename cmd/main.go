@@ -9,11 +9,16 @@ import (
 func main() {
 	args := os.Args[1:]
 	if len(args) == 0 {
-		fmt.Println("No credit card numbers provided")
+		fmt.Println("No commands provided")
 		os.Exit(0)
 	}
 
-	if args[0] == "validate" {
-		validate.Validate(args[1:]...)
+	for _, arg := range args {
+		switch arg {
+		case "validate":
+			validate.Validate(args[1:]...)
+		case "--stdin":
+
+		}
 	}
 }

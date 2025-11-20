@@ -15,14 +15,18 @@ func main() {
 		os.Exit(0)
 	}
 
-	for i, arg := range args {
+	for _, arg := range args {
 		switch arg {
 		case "validate":
-			if len(args[1:]) == 0 { // args[0] = "validate" that's why we use args[1:]
+			if len(args) < 2 { // args[0] = "validate" that's why we use args[1:]
 				fmt.Fprintln(os.Stderr, "No flags or cards provided")
 				os.Exit(1)
 			}
-			if i+1 < len(args) && args[i+1] == "--stdin" { // handle --stdin flag
+			if args[1] == "--stdin" { // handle --stdin flag
+				if len(args) > 2 { // check for extra args after --stdin flag
+					fmt.Fprintln(os.Stderr, "Incorrect usage of --stdin")
+					os.Exit(1)
+				}
 				var cards []string
 				scanner := bufio.NewScanner(os.Stdin)
 				for scanner.Scan() { // iterates by lines while it returns true. If we have 1 line so only 1 iteration
@@ -33,23 +37,21 @@ func main() {
 						cards = append(cards, fields...)
 					}
 				}
-				fmt.Println(cards) // Just for check
 				validate.Validate(cards...)
 			} else { // if it's not --stdin that means card numbers expected
 				var cards []string
 				for _, card := range args[1:] {
 					cards = append(cards, card)
 				}
-				fmt.Println(cards) // Just for check
 				validate.Validate(cards...)
 			}
+
 		case "generate":
 		case "information":
 		case "issue":
 		default:
-			if arg != "--stdin" && arg != "--pick" && arg != "validate" {
-				fmt.Fprintf(os.Stderr, "Incorrect command found: %v\n", arg)
-			}
+			fmt.Fprintln(os.Stderr, "Incorrect command found")
+			os.Exit(1)
 		}
 	}
 }

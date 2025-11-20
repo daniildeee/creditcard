@@ -3,74 +3,40 @@ package validate
 import (
 	"fmt"
 	"os"
+	"strconv"
 )
 
-func Itoa(n int) string {
-	if n == 0 {
-		return "0"
-	}
+func Validate(s ...string) {
+	hasInvalid := false // flag that indicates that card didnt pass the checks
 
-	var digits []rune
-	negative := false
-
-	if n < 0 {
-		negative = true
-		n = -n
-	}
-
-	for n > 0 {
-		d := n % 10
-		digits = append(digits, rune('0'+d))
-		n /= 10
-	}
-
-	if negative {
-		digits = append(digits, '-')
-	}
-
-	// Reverse the digits
-	for i, j := 0, len(digits)-1; i < j; i, j = i+1, j-1 {
-		digits[i], digits[j] = digits[j], digits[i]
-	}
-
-	return string(digits)
-}
-
-func Atoi(s string) int {
-	result := 0
-
-	for _, ch := range s {
-		result = result*10 + int(ch-'0')
-	}
-
-	return result
-}
-
-func IsValid(s ...string) {
 	for _, card := range s {
-		if len(card) < 13 { // check for lenght of card
-			fmt.Fprintln(os.Stderr, "INCORRECT") // prints INCORRECT to stderr
-			os.Exit(1)
-		}
-		if len(card) > 16 {
-			fmt.Fprintln(os.Stderr, "INCORRECT") // prints INCORRECT to stderr
-			os.Exit(1)
+		var isValid bool = true               // card is valid by default
+		if len(card) < 13 || len(card) > 16 { // check for lenght of card
+
+			isValid = false
 		}
 		for _, cardSymbol := range card {
 			if !(cardSymbol >= '0' && cardSymbol <= '9') { // only numbers are allowed in cards
-				fmt.Fprintln(os.Stderr, "INCORRECT") // prints INCORRECT to stderr
-				os.Exit(1)
+
+				isValid = false
 			}
 		}
 
+		// Luhn Algorithm starts here
 		var arr []int                      // array for nums to be doubled
-		var arrayNotDoubledNumsSum int = 0 // sum for not doubled nums
+		var arrayNotDoubledNumsSum int = 0 // sum for the rest nums
 
-		for i, r := range card {
-			if i%2 == 0 {
-				arr = append(arr, Atoi(string(r))*2) // even and doubled for Luhn check
+		// reverse card string here
+		reversed := ""
+
+		for i := len(card) - 1; i >= 0; i-- {
+			reversed += string(card[i])
+		}
+		for i, r := range reversed {
+			if i%2 != 0 {
+				arr = append(arr, int(r-'0')*2) // odd of reversed and doubled for Luhn check
 			} else {
-				arrayNotDoubledNumsSum += Atoi(string(r))
+				arrayNotDoubledNumsSum += int(r - '0')
 			}
 		}
 
@@ -79,12 +45,12 @@ func IsValid(s ...string) {
 
 		for _, num := range arr {
 			if num >= 10 {
-				strForNum := Itoa(num)
+				strForNum := strconv.Itoa(num) // convert to str to split into 2 digits
 				runed_str := []rune(strForNum)
-				new_num1 := Atoi(string(runed_str[0]))
-				new_num2 := Atoi(string(runed_str[1]))
+				new_num1 := int(runed_str[0] - '0')
+				new_num2 := int(runed_str[1] - '0')
 				sum := new_num1 + new_num2
-				twoDigitNumSummedAsOne = append(twoDigitNumSummedAsOne, sum) // splitted two digit nums and summed as one digit num
+				twoDigitNumSummedAsOne = append(twoDigitNumSummedAsOne, sum) // splitted two digits and summed as one digit num
 			} else {
 				new_arr = append(new_arr, num) // single digit array
 			}
@@ -92,21 +58,32 @@ func IsValid(s ...string) {
 
 		sum1 := 0
 		sum2 := 0
+
 		for _, num := range twoDigitNumSummedAsOne {
 			sum1 += num
 		}
 		for _, num := range new_arr {
 			sum2 += num
 		}
-		totalSum := arrayNotDoubledNumsSum + sum1 + sum2
-		fmt.Println(totalSum)
 
-		if !(totalSum%10 == 0) {
-			fmt.Fprintln(os.Stderr, "INCORRECT") // prints INCORRECT to stderr
-			os.Exit(1)
+		totalSum := arrayNotDoubledNumsSum + sum1 + sum2
+
+		if !(totalSum%10 == 0) { // Luhn check
+
+			isValid = false
+		}
+		if isValid {
+			fmt.Fprintln(os.Stdout, "OK")
+		} else {
+			fmt.Fprintln(os.Stderr, "INCORRECT")
+			hasInvalid = true
 		}
 
 	}
 
-	os.Exit(0)
+	if hasInvalid { // exit status
+		os.Exit(1)
+	} else {
+		os.Exit(0)
+	}
 }

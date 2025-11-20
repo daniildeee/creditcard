@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"creditcard/internal/generate"
 	"creditcard/internal/validate"
 	"fmt"
 	"os"
@@ -45,6 +46,11 @@ func main() {
 			}
 
 		case "generate":
+			var cards []string
+			cards = append(cards, args[1:]...)
+			result := generate.Generate(cards...)
+			fmt.Println(result)
+			os.Exit(0) // Must be implemented in generate func
 		case "information":
 		case "issue":
 		default:

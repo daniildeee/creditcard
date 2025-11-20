@@ -11,14 +11,14 @@ import (
 func main() {
 	args := os.Args[1:]
 	if len(args) == 0 {
-		fmt.Println("No commands provided")
-		os.Exit(0)
+		fmt.Fprintln(os.Stderr, "No commands provided")
+		os.Exit(1)
 	}
 
 	for _, arg := range args {
 		switch arg {
 		case "validate":
-			if len(args) < 2 { // args[0] = "validate" that's why we use args[1:]
+			if len(args) < 2 { // args[0] = "validate" len = 1
 				fmt.Fprintln(os.Stderr, "No flags or cards provided")
 				os.Exit(1)
 			}
@@ -33,16 +33,14 @@ func main() {
 					line := scanner.Text()         // we got here everything that is read form stdin
 					line = strings.TrimSpace(line) // remove whitespase and skip empty lines
 					if line != "" {                // while line has smth indside
-						fields := strings.Fields(line) // splits by whitespaces so it split a string into a slice of strings
+						fields := strings.Fields(line) // splits by whitespaces so it splits a string into a slice of strings
 						cards = append(cards, fields...)
 					}
 				}
 				validate.Validate(cards...)
 			} else { // if it's not --stdin that means card numbers expected
 				var cards []string
-				for _, card := range args[1:] {
-					cards = append(cards, card)
-				}
+				cards = append(cards, args[1:]...)
 				validate.Validate(cards...)
 			}
 

@@ -12,12 +12,10 @@ func Validate(s ...string) {
 	for _, card := range s {
 		var isValid bool = true               // card is valid by default
 		if len(card) < 13 || len(card) > 16 { // check for lenght of card
-
 			isValid = false
 		}
 		for _, cardSymbol := range card {
 			if !(cardSymbol >= '0' && cardSymbol <= '9') { // only numbers are allowed in cards
-
 				isValid = false
 			}
 		}
@@ -69,7 +67,6 @@ func Validate(s ...string) {
 		totalSum := arrayNotDoubledNumsSum + sum1 + sum2
 
 		if !(totalSum%10 == 0) { // Luhn check
-
 			isValid = false
 		}
 		if isValid {

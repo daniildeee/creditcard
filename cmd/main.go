@@ -44,13 +44,10 @@ func main() {
 				cards = append(cards, args[1:]...)
 				validate.Validate(cards...)
 			}
-
 		case "generate":
 			var cards []string
 			cards = append(cards, args[1:]...)
-			result := generate.Generate(cards...)
-			fmt.Println(result)
-			os.Exit(0) // Must be implemented in generate func
+			generate.Generate(cards...)
 		case "information":
 		case "issue":
 		default:

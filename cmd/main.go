@@ -5,8 +5,10 @@ import (
 	"creditcard/internal/generate"
 	"creditcard/internal/validate"
 	"fmt"
+	"math/rand"
 	"os"
 	"strings"
+	"time"
 )
 
 func main() {
@@ -45,11 +47,29 @@ func main() {
 				validate.Validate(cards...)
 			}
 		case "generate":
-			var cards []string
-			cards = append(cards, args[1:]...)
-			for _, card := range cards {
-				generate.Generate(card)
+			if len(args) < 2 {
+				fmt.Fprintln(os.Stderr, "No flags or cards provided")
+				os.Exit(1)
 			}
+			if args[1] == "--pick" {
+				if len(args) > 3 || len(args) == 2 {
+					fmt.Fprintln(os.Stderr, "Incorrect usage of --pick")
+					os.Exit(1)
+				}
+				card := args[2]
+				cards := generate.Generate(card)
+				rand.Seed(time.Now().UnixNano())     // инициализация генератора случайных чисел
+				randomIndex := rand.Intn(len(cards)) // случайный индекс от 0 до len(cards)-1
+				randomCard := cards[randomIndex]
+				fmt.Fprintln(os.Stdout, randomCard)
+				os.Exit(0)
+			}
+			card := args[1]
+			cards := generate.Generate(card)
+			for _, c := range cards {
+				fmt.Fprintln(os.Stdout, c)
+			}
+			os.Exit(0)
 		case "information":
 		case "issue":
 		default:

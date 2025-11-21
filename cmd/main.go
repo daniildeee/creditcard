@@ -62,6 +62,10 @@ func main() {
 				fmt.Fprintln(os.Stdout, randomCard)
 				os.Exit(0)
 			}
+			if len(args) > 2 {
+				fmt.Fprintln(os.Stderr, "Too many arguments passed, only single entry allowed")
+				os.Exit(1)
+			}
 			// if args[1] is a card so process by default
 			card := args[1]
 			cards := generate.Generate(card)

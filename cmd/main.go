@@ -47,7 +47,9 @@ func main() {
 		case "generate":
 			var cards []string
 			cards = append(cards, args[1:]...)
-			generate.Generate(cards...)
+			for _, card := range cards {
+				generate.Generate(card)
+			}
 		case "information":
 		case "issue":
 		default:

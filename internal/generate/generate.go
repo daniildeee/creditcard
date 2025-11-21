@@ -95,15 +95,15 @@ func Generate(card string) []string {
 
 			for i := 0; i <= 99; i++ { // 0-99
 				temp := strconv.Itoa(i)
-				/*To avoid situations of incorrect card lenght I decided to fill with zeros:
+				/*To avoid situations of incorrect card lenght I decided to fill with zeros before the num:
 				44004301803003   <-- incorrect because of missing digit here
-				440043018030030  <-- correct
+				440043018030003  <-- correct
 
 				440043018030013
 				440043018030021
 				*/
 				if i < 10 {
-					temp += "0"
+					temp = "0" + temp
 				}
 				generatedAsteriskNums = append(generatedAsteriskNums, temp)
 				combination := cardNoAsterisk + generatedAsteriskNums[i]
@@ -117,8 +117,7 @@ func Generate(card string) []string {
 			}
 
 			// realize removing of repeated cards
-			var uniqueCombs []string
-			uniqueCombs = UniqueCards(validatedGeneratedCombs)
+			uniqueCombs := UniqueCards(validatedGeneratedCombs)
 
 			// sort in ascending
 			sort.Strings(uniqueCombs)
@@ -134,10 +133,10 @@ func Generate(card string) []string {
 			for i := 0; i <= 999; i++ { // 0-999
 				temp := strconv.Itoa(i)
 				if i < 10 {
-					temp += "00"
+					temp = "00" + temp
 				}
 				if i > 9 && i < 100 {
-					temp += "0"
+					temp = "0" + temp
 				}
 				generatedAsteriskNums = append(generatedAsteriskNums, temp)
 				combination := cardNoAsterisk + generatedAsteriskNums[i]
@@ -151,8 +150,7 @@ func Generate(card string) []string {
 			}
 
 			// realize removing of repeated cards
-			var uniqueCombs []string
-			uniqueCombs = UniqueCards(validatedGeneratedCombs)
+			uniqueCombs := UniqueCards(validatedGeneratedCombs)
 
 			// sort in ascending
 			sort.Strings(uniqueCombs)
@@ -168,13 +166,13 @@ func Generate(card string) []string {
 			for i := 0; i <= 9999; i++ { // 0-9999
 				temp := strconv.Itoa(i)
 				if i < 10 {
-					temp += "000"
+					temp = "000" + temp
 				}
 				if i > 9 && i < 100 {
-					temp += "00"
+					temp = "00" + temp
 				}
 				if i > 99 && i < 1000 {
-					temp += "0"
+					temp = "0" + temp
 				}
 				generatedAsteriskNums = append(generatedAsteriskNums, temp)
 				combination := cardNoAsterisk + generatedAsteriskNums[i]
@@ -188,15 +186,14 @@ func Generate(card string) []string {
 			}
 
 			// realize removing of repeated cards
-			var uniqueCombs []string
-			uniqueCombs = UniqueCards(validatedGeneratedCombs)
+			uniqueCombs := UniqueCards(validatedGeneratedCombs)
 
 			// sort in ascending
 			sort.Strings(uniqueCombs)
 			return uniqueCombs
 		}
 	} else {
-		fmt.Fprintf(os.Stderr, "Incorrect card found to generate: %s\n", card)
+		fmt.Fprintf(os.Stderr, "Incorrect card or flag found to generate: %s\n", card)
 		hasInvalid = true
 	}
 

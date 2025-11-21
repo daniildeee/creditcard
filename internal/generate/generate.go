@@ -1,10 +1,25 @@
 package generate
 
 import (
+	"creditcard/internal/validate"
 	"fmt"
 	"os"
+	"sort"
 	"strconv"
 )
+
+func UniqueCards(cards []string) []string {
+	seen := make(map[string]bool)
+	var result []string
+
+	for _, card := range cards {
+		if !seen[card] {
+			seen[card] = true
+			result = append(result, card)
+		}
+	}
+	return result
+}
 
 func Generate(s ...string) {
 	hasInvalid := false // flag that indicates that card didnt pass the checks
@@ -39,34 +54,156 @@ func Generate(s ...string) {
 
 		if isValid {
 			// generation logic here
-			if countAsterisk == 1 {
-				cardNoAsterisk := ""
-				var generatedAsteriskNums []int
-				var generatedSummedCombs []string
-				var validatedGeneratedCombs []string
+			cardNoAsterisk := ""
+			var generatedAsteriskNums []string
+			var generatedSummedCombs []string
+			var validatedGeneratedCombs []string
 
+			if countAsterisk == 1 { // "440043018030000*"
 				for _, cardSymbol := range card {
 					if cardSymbol != '*' {
 						cardNoAsterisk += string(cardSymbol)
 					}
 				}
 
-				for i := 0; i <= 9; i++ {
-					generatedAsteriskNums = append(generatedAsteriskNums, i)               // it holds all nums from 0 - 9
-					combination := cardNoAsterisk + strconv.Itoa(generatedAsteriskNums[i]) // we sum it together that give us a combination
-					generatedSummedCombs = append(generatedSummedCombs, combination)       // add this combination to slice
+				for i := 0; i <= 9; i++ { // 0-9
+					temp := strconv.Itoa(i)
+					generatedAsteriskNums = append(generatedAsteriskNums, temp)      // it holds all nums from 0 - 9
+					combination := cardNoAsterisk + generatedAsteriskNums[i]         // we sum it together that give us a combination
+					generatedSummedCombs = append(generatedSummedCombs, combination) // add this combination to slice
 				}
-				// i stopped here to check
+
+				for _, comb := range generatedSummedCombs {
+					if validate.ValidateNoExit(comb) {
+						validatedGeneratedCombs = append(validatedGeneratedCombs, comb)
+					}
+				}
+
+				for _, comb := range validatedGeneratedCombs {
+					fmt.Fprintln(os.Stdout, comb)
+				}
+			}
+			if countAsterisk == 2 { // "44004301803000**"
+				for _, cardSymbol := range card {
+					if cardSymbol != '*' {
+						cardNoAsterisk += string(cardSymbol)
+					}
+				}
+
+				for i := 0; i <= 99; i++ { // 0-99
+					temp := strconv.Itoa(i)
+					/*To avoid situations of incorrect card lenght I decided to fill with zeros:
+					44004301803003   <-- incorrect because of missing digit here
+					440043018030030  <-- correct
+
+					440043018030013
+					440043018030021
+					*/
+					if i < 10 {
+						temp += "0"
+					}
+					generatedAsteriskNums = append(generatedAsteriskNums, temp)
+					combination := cardNoAsterisk + generatedAsteriskNums[i]
+					generatedSummedCombs = append(generatedSummedCombs, combination)
+				}
+
+				for _, comb := range generatedSummedCombs {
+					if validate.ValidateNoExit(comb) {
+						validatedGeneratedCombs = append(validatedGeneratedCombs, comb)
+					}
+				}
+
+				// realize removing of repeated cards
+				var uniqueCombs []string
+				uniqueCombs = UniqueCards(validatedGeneratedCombs)
+
+				// sort in ascending
+				sort.Strings(uniqueCombs)
+
+				for _, comb := range uniqueCombs {
+					fmt.Fprintln(os.Stdout, comb)
+				}
+			}
+			if countAsterisk == 3 { // "4400430180300***"
+				for _, cardSymbol := range card {
+					if cardSymbol != '*' {
+						cardNoAsterisk += string(cardSymbol)
+					}
+				}
+
+				for i := 0; i <= 999; i++ { // 0-999
+					temp := strconv.Itoa(i)
+					if i < 10 {
+						temp += "00"
+					}
+					if i > 9 && i < 100 {
+						temp += "0"
+					}
+					generatedAsteriskNums = append(generatedAsteriskNums, temp)
+					combination := cardNoAsterisk + generatedAsteriskNums[i]
+					generatedSummedCombs = append(generatedSummedCombs, combination)
+				}
+
+				for _, comb := range generatedSummedCombs {
+					if validate.ValidateNoExit(comb) {
+						validatedGeneratedCombs = append(validatedGeneratedCombs, comb)
+					}
+				}
+
+				// realize removing of repeated cards
+				var uniqueCombs []string
+				uniqueCombs = UniqueCards(validatedGeneratedCombs)
+
+				// sort in ascending
+				sort.Strings(uniqueCombs)
+
+				for _, comb := range uniqueCombs {
+					fmt.Fprintln(os.Stdout, comb)
+				}
+			}
+			if countAsterisk == 4 { // "4400430180300****"
+				for _, cardSymbol := range card {
+					if cardSymbol != '*' {
+						cardNoAsterisk += string(cardSymbol)
+					}
+				}
+
+				for i := 0; i <= 9999; i++ { // 0-9999
+					temp := strconv.Itoa(i)
+					if i < 10 {
+						temp += "000"
+					}
+					if i > 9 && i < 100 {
+						temp += "00"
+					}
+					if i > 99 && i < 1000 {
+						temp += "0"
+					}
+					generatedAsteriskNums = append(generatedAsteriskNums, temp)
+					combination := cardNoAsterisk + generatedAsteriskNums[i]
+					generatedSummedCombs = append(generatedSummedCombs, combination)
+				}
+
+				for _, comb := range generatedSummedCombs {
+					if validate.ValidateNoExit(comb) {
+						validatedGeneratedCombs = append(validatedGeneratedCombs, comb)
+					}
+				}
+
+				// realize removing of repeated cards
+				var uniqueCombs []string
+				uniqueCombs = UniqueCards(validatedGeneratedCombs)
+
+				// sort in ascending
+				sort.Strings(uniqueCombs)
+
+				for _, comb := range uniqueCombs {
+					fmt.Fprintln(os.Stdout, comb)
+				}
 
 			}
-			if countAsterisk == 2 {
-			}
-			if countAsterisk == 3 {
-			}
-			if countAsterisk == 4 {
-			}
 		} else {
-			fmt.Fprintf(os.Stderr, "Incorrect card found: %s\n", card)
+			fmt.Fprintf(os.Stderr, "Incorrect card found to generate: %s\n", card)
 			hasInvalid = true
 		}
 	}

@@ -21,10 +21,10 @@ func UniqueCards(cards []string) []string {
 	return result
 }
 
-func Generate(card string) {
+func Generate(card string) []string {
 	hasInvalid := false // flag that indicates that card didnt pass the checks
 	countAsterisk := 0
-	// var validGeneratedCards []string
+	var validGeneratedCards []string
 
 	var isValid bool = true // true by default
 
@@ -84,9 +84,7 @@ func Generate(card string) {
 				}
 			}
 
-			for _, comb := range validatedGeneratedCombs {
-				fmt.Fprintln(os.Stdout, comb)
-			}
+			return validatedGeneratedCombs
 		}
 		if countAsterisk == 2 { // "44004301803000**"
 			for _, cardSymbol := range card {
@@ -124,10 +122,7 @@ func Generate(card string) {
 
 			// sort in ascending
 			sort.Strings(uniqueCombs)
-
-			for _, comb := range uniqueCombs {
-				fmt.Fprintln(os.Stdout, comb)
-			}
+			return uniqueCombs
 		}
 		if countAsterisk == 3 { // "4400430180300***"
 			for _, cardSymbol := range card {
@@ -161,10 +156,7 @@ func Generate(card string) {
 
 			// sort in ascending
 			sort.Strings(uniqueCombs)
-
-			for _, comb := range uniqueCombs {
-				fmt.Fprintln(os.Stdout, comb)
-			}
+			return uniqueCombs
 		}
 		if countAsterisk == 4 { // "4400430180300****"
 			for _, cardSymbol := range card {
@@ -201,11 +193,7 @@ func Generate(card string) {
 
 			// sort in ascending
 			sort.Strings(uniqueCombs)
-
-			for _, comb := range uniqueCombs {
-				fmt.Fprintln(os.Stdout, comb)
-			}
-
+			return uniqueCombs
 		}
 	} else {
 		fmt.Fprintf(os.Stderr, "Incorrect card found to generate: %s\n", card)
@@ -217,4 +205,5 @@ func Generate(card string) {
 	} else {
 		os.Exit(0)
 	}
+	return validGeneratedCards
 }

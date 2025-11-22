@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"creditcard/internal/generate"
+	"creditcard/internal/information"
 	"creditcard/internal/validate"
 	"fmt"
 	"math/rand"
@@ -74,6 +75,45 @@ func main() {
 			}
 			os.Exit(0)
 		case "information":
+			if len(args) < 2 { // arg 1: information
+				fmt.Fprintln(os.Stderr, "No flags or cards provided with [information] command")
+				os.Exit(1)
+			}
+			if len(args) >= 4 { // arg 1: information; 2 and 3: brands or issuers; 4 and more are cards to be processed
+				// split here flags --brands=brands.txt and --issuers=issuers.txt by '=' and pass into information function as paths
+				brandsPath := ""
+				issuersPath := ""
+				str1 := args[1]
+				str2 := args[2]
+				cards := args[3:] // starting from args[3], args[4], args[5],... are all cards
+
+				for i, symbol := range args[1] {
+					if symbol == '=' && str1[:i] == "--brands" { // if before '=' the flag "--brands" found, we ensure that this is a brandsPath
+						brandsPath = str1[i+1:] // here is the rest that is after '=' that means the path itself
+					}
+				}
+				for i, symbol := range args[2] {
+					if symbol == '=' && str2[:i] == "--issuers" { // if before '=' the flag "--issuers" found, we ensure that this is a issuersPath
+						issuersPath = str2[i+1:] // here is the rest that is after '=' that means the path itself
+					}
+				}
+
+				info, ok := information.GetInfo(brandsPath, issuersPath, cards...)
+				if ok {
+					// realise here logic of printing structs !!!!!!!!!!
+					fmt.Println(info)
+					// os.Exit(0)
+				} else {
+					fmt.Fprintln(os.Stdout, "Something went wrong")
+					os.Exit(1)
+				}
+				fmt.Println(info)        // realise here logic of printing structs !!!!!!!!!!
+				fmt.Println(brandsPath)  // remove it when you finish GetInfo func
+				fmt.Println(issuersPath) // remove it when you finish GetInfo func
+			} else { // if 2 and 3 arguments provided, that means not enough
+				fmt.Fprintln(os.Stderr, "Not enough flags or cards provided with [information] command")
+				os.Exit(1)
+			}
 		case "issue":
 		default:
 			fmt.Fprintf(os.Stderr, "Incorrect command found: %v\n", arg)

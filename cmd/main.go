@@ -98,18 +98,20 @@ func main() {
 					}
 				}
 
-				info, ok := information.GetInfo(brandsPath, issuersPath, cards...)
-				if ok {
-					// realise here logic of printing structs !!!!!!!!!!
-					fmt.Println(info)
-					// os.Exit(0)
-				} else {
-					fmt.Fprintln(os.Stdout, "Something went wrong")
-					os.Exit(1)
+				infos, _ := information.GetInfo(brandsPath, issuersPath, cards...)
+
+				for _, info := range infos {
+					fmt.Fprintln(os.Stdout, info.CardNumber)
+					fmt.Fprintln(os.Stdout, "Correct: ", info.IsValid)
+					fmt.Fprintln(os.Stdout, "Card Brand", info.Brand)
+					fmt.Fprintln(os.Stdout, "Card Issuer", info.Issuer)
 				}
-				fmt.Println(info)        // realise here logic of printing structs !!!!!!!!!!
-				fmt.Println(brandsPath)  // remove it when you finish GetInfo func
-				fmt.Println(issuersPath) // remove it when you finish GetInfo func
+				// if ok == true {
+				// 	os.Exit(0)
+				// } else {
+				// 	os.Exit(1)
+				// }
+
 			} else { // if 2 and 3 arguments provided, that means not enough
 				fmt.Fprintln(os.Stderr, "Not enough flags or cards provided with [information] command")
 				os.Exit(1)

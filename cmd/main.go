@@ -27,7 +27,7 @@ func main() {
 			}
 			if args[1] == "--stdin" { // handle --stdin flag
 				if len(args) > 2 { // check for extra args after --stdin flag
-					fmt.Fprintln(os.Stderr, "Incorrect usage of --stdin")
+					fmt.Fprintln(os.Stderr, "Incorrect usage of --stdin with [validate] command")
 					os.Exit(1)
 				}
 				var cards []string
@@ -35,7 +35,8 @@ func main() {
 				for scanner.Scan() { // iterates by lines while it returns true. If we have 1 line so only 1 iteration
 					line := scanner.Text()         // we got here everything that is read form stdin
 					line = strings.TrimSpace(line) // remove whitespase and skip empty lines
-					if line != "" {                // while line has smth indside
+					line = strings.Trim(line, "\"")
+					if line != "" { // while line has smth indside
 						fields := strings.Fields(line) // splits by whitespaces so it splits a string into a slice of strings
 						cards = append(cards, fields...)
 					}
@@ -53,7 +54,7 @@ func main() {
 			}
 			if args[1] == "--pick" { // if --pick argument met
 				if len(args) > 3 || len(args) == 2 { // if we have one more card: "generate --pick 444000000* 4301100121*" or just "generate --pick"
-					fmt.Fprintln(os.Stderr, "Incorrect usage of --pick")
+					fmt.Fprintln(os.Stderr, "Incorrect usage of --pick with [generate] command")
 					os.Exit(1)
 				}
 				card := args[2] // card is a third argument
@@ -85,22 +86,55 @@ func main() {
 				issuersPath := ""
 				str1 := args[1]
 				str2 := args[2]
+
+				for i, symbol := range args[1] {
+					if symbol == '=' && str1[:i] == "--brands" { // if before '=' the flag "--brands" found, we ensure that this is a brandsPath
+						brandsPath = str1[i+1:] // here is the rest that is after '=' that means the path itself
+					}
+				}
+				for i, symbol := range args[2] {
+					if symbol == '=' && str2[:i] == "--issuers" { // if before '=' the flag "--issuers" found, we ensure that this is a issuersPath
+						issuersPath = str2[i+1:] // here is the rest that is after '=' that means the path itself
+					}
+				}
+
 				if args[3] == "--stdin" { // ./creditcard --brands.. --issuers.. --stdin and no args after
 					// some stdin logic here !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-				} else { // ./creditcard --brands.. --issuers.. card1, card2 ...
+					if len(args) > 4 {
+						fmt.Fprintln(os.Stderr, "Incorrect usage of --stdin with [information] command")
+						os.Exit(1)
+					}
+
+					var cards []string
+
+					scanner := bufio.NewScanner(os.Stdin)
+					for scanner.Scan() { // iterates by lines while it returns true. If we have 1 line so only 1 iteration
+						line := scanner.Text()                    // we got here everything that is read form stdin
+						line = strings.TrimSpace(line)            // remove whitespase and skip empty lines
+						line = strings.ReplaceAll(line, "\"", "") // works with this input: "4400430180300003" 4400430180300003
+						if line != "" {                           // while line has smth indside
+							fields := strings.Fields(line) // splits by whitespaces so it splits a string into a slice of strings
+							cards = append(cards, fields...)
+						}
+					}
+
+					infos, ok := information.GetInfo(brandsPath, issuersPath, cards...)
+
+					for _, info := range infos {
+						fmt.Fprintln(os.Stdout, info.CardNumber)
+						fmt.Fprintln(os.Stdout, "Correct:", info.IsValid)
+						fmt.Fprintln(os.Stdout, "Card Brand:", info.Brand)
+						fmt.Fprintln(os.Stdout, "Card Issuer:", info.Issuer)
+					}
+
+					if ok {
+						os.Exit(0)
+					} else {
+						os.Exit(1)
+					}
+
+				} else { // ./creditcard --brands.. --issuers.. card1, card2 ... . That means if it's not --stdin so it is a card and starts creating slice of cards
 					cards := args[3:] // starting from args[3], args[4], args[5],... are all cards
-
-					for i, symbol := range args[1] {
-						if symbol == '=' && str1[:i] == "--brands" { // if before '=' the flag "--brands" found, we ensure that this is a brandsPath
-							brandsPath = str1[i+1:] // here is the rest that is after '=' that means the path itself
-						}
-					}
-					for i, symbol := range args[2] {
-						if symbol == '=' && str2[:i] == "--issuers" { // if before '=' the flag "--issuers" found, we ensure that this is a issuersPath
-							issuersPath = str2[i+1:] // here is the rest that is after '=' that means the path itself
-						}
-					}
-
 					infos, ok := information.GetInfo(brandsPath, issuersPath, cards...)
 
 					for _, info := range infos {

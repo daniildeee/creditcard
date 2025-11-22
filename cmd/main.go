@@ -76,7 +76,7 @@ func main() {
 		case "information":
 		case "issue":
 		default:
-			fmt.Fprintln(os.Stderr, "Incorrect command found")
+			fmt.Fprintf(os.Stderr, "Incorrect command found: %v\n", arg)
 			os.Exit(1)
 		}
 	}

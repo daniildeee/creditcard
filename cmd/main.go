@@ -85,32 +85,37 @@ func main() {
 				issuersPath := ""
 				str1 := args[1]
 				str2 := args[2]
-				cards := args[3:] // starting from args[3], args[4], args[5],... are all cards
+				if args[3] == "--stdin" { // ./creditcard --brands.. --issuers.. --stdin and no args after
+					// some stdin logic here !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+				} else { // ./creditcard --brands.. --issuers.. card1, card2 ...
+					cards := args[3:] // starting from args[3], args[4], args[5],... are all cards
 
-				for i, symbol := range args[1] {
-					if symbol == '=' && str1[:i] == "--brands" { // if before '=' the flag "--brands" found, we ensure that this is a brandsPath
-						brandsPath = str1[i+1:] // here is the rest that is after '=' that means the path itself
+					for i, symbol := range args[1] {
+						if symbol == '=' && str1[:i] == "--brands" { // if before '=' the flag "--brands" found, we ensure that this is a brandsPath
+							brandsPath = str1[i+1:] // here is the rest that is after '=' that means the path itself
+						}
+					}
+					for i, symbol := range args[2] {
+						if symbol == '=' && str2[:i] == "--issuers" { // if before '=' the flag "--issuers" found, we ensure that this is a issuersPath
+							issuersPath = str2[i+1:] // here is the rest that is after '=' that means the path itself
+						}
+					}
+
+					infos, ok := information.GetInfo(brandsPath, issuersPath, cards...)
+
+					for _, info := range infos {
+						fmt.Fprintln(os.Stdout, info.CardNumber)
+						fmt.Fprintln(os.Stdout, "Correct: ", info.IsValid)
+						fmt.Fprintln(os.Stdout, "Card Brand", info.Brand)
+						fmt.Fprintln(os.Stdout, "Card Issuer", info.Issuer)
+					}
+
+					if ok {
+						os.Exit(0)
+					} else {
+						os.Exit(1)
 					}
 				}
-				for i, symbol := range args[2] {
-					if symbol == '=' && str2[:i] == "--issuers" { // if before '=' the flag "--issuers" found, we ensure that this is a issuersPath
-						issuersPath = str2[i+1:] // here is the rest that is after '=' that means the path itself
-					}
-				}
-
-				infos, _ := information.GetInfo(brandsPath, issuersPath, cards...)
-
-				for _, info := range infos {
-					fmt.Fprintln(os.Stdout, info.CardNumber)
-					fmt.Fprintln(os.Stdout, "Correct: ", info.IsValid)
-					fmt.Fprintln(os.Stdout, "Card Brand", info.Brand)
-					fmt.Fprintln(os.Stdout, "Card Issuer", info.Issuer)
-				}
-				// if ok == true {
-				// 	os.Exit(0)
-				// } else {
-				// 	os.Exit(1)
-				// }
 
 			} else { // if 2 and 3 arguments provided, that means not enough
 				fmt.Fprintln(os.Stderr, "Not enough flags or cards provided with [information] command")

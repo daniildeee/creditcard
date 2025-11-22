@@ -3,9 +3,7 @@ package information
 import (
 	"bufio"
 	"creditcard/internal/validate"
-	"fmt"
 	"os"
-	"strings"
 )
 
 type CardInfo struct {
@@ -15,41 +13,18 @@ type CardInfo struct {
 	Issuer     string
 }
 
-func Reverse(line string) string {
-	parts := strings.Split(line, ":")
-	if len(parts) != 2 {
-		return ""
-	}
-	return parts[1] + ":" + parts[0]
-}
-
 func GetInfo(brandsPath string, issuersPath string, cards ...string) ([]CardInfo, bool) {
 	var IsEverythingOK bool = true // var for checking errors
 	var infos []CardInfo
 
-	for _, card := range cards {
-		if len(card) < 13 || len(card) > 16 { // check by lenght
-			IsEverythingOK = false
-		}
-
-		for _, cardSymbol := range card {
-			if !(cardSymbol >= '0' && cardSymbol <= '9') { // check by symbols
-				fmt.Println("I am 1")
-				IsEverythingOK = false
-			}
-		}
-	}
-
 	fileBrands, err := os.Open(brandsPath) // opens file and saves it in var
 	if err != nil {
-		fmt.Println("I am 2")
 		IsEverythingOK = false
 	}
 	defer fileBrands.Close()
 
 	fileIssuers, err := os.Open(issuersPath) // opens file and saves it in var
 	if err != nil {
-		fmt.Println("I am 3")
 		IsEverythingOK = false
 	}
 	defer fileIssuers.Close()
@@ -98,46 +73,50 @@ func GetInfo(brandsPath string, issuersPath string, cards ...string) ([]CardInfo
 		}
 	}
 
-	for _, card := range cards {
+	for _, card := range cards { // iterates over cards
 		validity := validate.ValidateNoExit(card) // check for validity
 		var isValid string                        // var for isValid field
-		var brand string                          // var for brand field
-		var issuer string                         // var for issuer field
+		brand := "-"                              // if not found brand is "-"
+		foundBrand := false                       // by default is false cause not reassigned
+		issuer := "-"                             // if not found issuer is "-"
+		foundIssuer := false                      // by default is false cause not reassigned
 
 		for key, value := range mapB { // check for brand
-			if len(key) < len(card) {
-				if key == card[:len(key)] {
-					brand = value
-					break
-				} else { // if brand doesnt match card begining
-					brand = "-"
-					IsEverythingOK = false
-					fmt.Println("I am 4")
-				}
-			} else {
-				IsEverythingOK = false
-				fmt.Println("I am 5")
+			if len(key) < len(card) && key == card[:len(key)] {
+				brand = value
+				foundBrand = true
+				break
 			}
 		}
-		for key, value := range mapI { // check for issuer
-			if len(key) < len(card) {
-				if key == card[:len(key)] {
-					issuer = value
-					break
-				} else { // if brand doesnt match card begining
-					issuer = "-"
-					IsEverythingOK = false
-					fmt.Println("I am 6")
-				}
-			} else {
-				IsEverythingOK = false
-			}
+		if !foundBrand {
+			IsEverythingOK = false
 		}
 
-		if validity { // check for isValid field
+		for key, value := range mapI { // check for issuer
+			if len(key) < len(card) && key == card[:len(key)] {
+				issuer = value
+				foundIssuer = true
+				break
+			}
+		}
+		if !foundIssuer {
+			IsEverythingOK = false
+		}
+
+		if validity && brand != "-" && issuer != "-" {
 			isValid = "yes"
+		} else if validity && brand != "-" {
+			isValid = "no"
+			issuer = "-"
+			IsEverythingOK = false
+		} else if validity && issuer != "-" {
+			isValid = "no"
+			brand = "-"
+			IsEverythingOK = false
 		} else {
 			isValid = "no"
+			brand = "-"
+			issuer = "-"
 			IsEverythingOK = false
 		}
 
@@ -149,7 +128,6 @@ func GetInfo(brandsPath string, issuersPath string, cards ...string) ([]CardInfo
 		}
 
 		infos = append(infos, info)
-
 	}
 
 	return infos, IsEverythingOK

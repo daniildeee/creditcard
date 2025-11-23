@@ -15,7 +15,7 @@ type CardInfo struct {
 
 func GetInfo(brandsPath string, issuersPath string, cards ...string) ([]CardInfo, bool) {
 	var IsEverythingOK bool = true // var for checking errors
-	var infos []CardInfo
+	var infos []CardInfo           // array of structs to be returned
 
 	fileBrands, err := os.Open(brandsPath) // opens file and saves it in var
 	if err != nil {
@@ -38,7 +38,7 @@ func GetInfo(brandsPath string, issuersPath string, cards ...string) ([]CardInfo
 
 	for brandsScanner.Scan() { // extracts line by line and saves it into slice
 		line := brandsScanner.Text()
-		reverse := Reverse(line)
+		reverse := Reverse(line) // MASTERCARD:51 ---> 51:MASTERCARD
 		brands = append(brands, reverse)
 	}
 	for issuersScanner.Scan() { // extracts line by line and saves it into slice
@@ -49,17 +49,37 @@ func GetInfo(brandsPath string, issuersPath string, cards ...string) ([]CardInfo
 
 	mapB := make(map[string]string)
 	mapI := make(map[string]string)
-	var brandNum string
-	var brandStr string
-	var issuerNum string
-	var issuerStr string
+	var brandNum string  // future key for mapB
+	var brandStr string  // future value for mapB
+	var issuerNum string // future key for mapI
+	var issuerStr string // future value for mapI
 
 	for _, brand := range brands {
 		for i, ch := range brand {
 			if ch == ':' {
 				brandStr = brand[i+1:]
 				brandNum = brand[:i]
-				mapB[brandNum] = brandStr
+
+				validNum := true
+				for _, symbol := range brandNum {
+					if !(symbol >= '0' && symbol <= '9') {
+						validNum = false
+						break
+					}
+				}
+				validStr := true
+				for _, symbol := range brandStr {
+					if !(symbol >= 'A' && symbol <= 'Z') {
+						validStr = false
+						break
+					}
+				}
+
+				if validNum && validStr {
+					mapB[brandNum] = brandStr // map is filled with CORRECT brands data
+				}
+				break
+
 			}
 		}
 	}
@@ -68,7 +88,27 @@ func GetInfo(brandsPath string, issuersPath string, cards ...string) ([]CardInfo
 			if ch == ':' {
 				issuerStr = issuer[i+1:]
 				issuerNum = issuer[:i]
-				mapI[issuerNum] = issuerStr
+
+				validNum := true
+				for _, symbol := range issuerNum {
+					if !(symbol >= '0' && symbol <= '9') {
+						validNum = false
+						break
+					}
+				}
+
+				validStr := true
+				for _, symbol := range issuerStr {
+					if !(symbol >= 'a' && symbol <= 'z') && !(symbol >= 'A' && symbol <= 'Z') && symbol != ' ' {
+						validStr = false
+						break
+					}
+				}
+
+				if validNum && validStr {
+					mapI[issuerNum] = issuerStr // map is filled with issuers data
+				}
+				break
 			}
 		}
 	}
@@ -82,7 +122,7 @@ func GetInfo(brandsPath string, issuersPath string, cards ...string) ([]CardInfo
 		foundIssuer := false                      // by default is false cause not reassigned
 
 		for key, value := range mapB { // check for brand
-			if len(key) < len(card) && key == card[:len(key)] {
+			if len(key) < len(card) && key == card[:len(key)] && key != "" { // for example: key[51] and card[5183838384...] we compare key[51] and card[51]
 				brand = value
 				foundBrand = true
 				break
@@ -93,7 +133,7 @@ func GetInfo(brandsPath string, issuersPath string, cards ...string) ([]CardInfo
 		}
 
 		for key, value := range mapI { // check for issuer
-			if len(key) < len(card) && key == card[:len(key)] {
+			if len(key) < len(card) && key == card[:len(key)] && key != "" {
 				issuer = value
 				foundIssuer = true
 				break
@@ -103,32 +143,26 @@ func GetInfo(brandsPath string, issuersPath string, cards ...string) ([]CardInfo
 			IsEverythingOK = false
 		}
 
-		if validity && brand != "-" && issuer != "-" {
+		if validity && foundBrand && foundIssuer {
 			isValid = "yes"
-		} else if validity && brand != "-" {
-			isValid = "no"
-			issuer = "-"
-			IsEverythingOK = false
-		} else if validity && issuer != "-" {
-			isValid = "no"
-			brand = "-"
-			IsEverythingOK = false
 		} else {
 			isValid = "no"
-			brand = "-"
-			issuer = "-"
+			if !foundBrand {
+				brand = "-"
+			}
+			if !foundIssuer {
+				issuer = "-"
+			}
 			IsEverythingOK = false
 		}
 
-		info := CardInfo{
+		info := CardInfo{ // struct to be appended to infos
 			CardNumber: card,
 			IsValid:    isValid,
 			Brand:      brand,
 			Issuer:     issuer,
 		}
-
 		infos = append(infos, info)
 	}
-
 	return infos, IsEverythingOK
 }

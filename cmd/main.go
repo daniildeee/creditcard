@@ -33,10 +33,10 @@ func main() {
 				var cards []string
 				scanner := bufio.NewScanner(os.Stdin)
 				for scanner.Scan() { // iterates by lines while it returns true. If we have 1 line so only 1 iteration
-					line := scanner.Text()         // we got here everything that is read form stdin
-					line = strings.TrimSpace(line) // remove whitespase and skip empty lines
-					line = strings.Trim(line, "\"")
-					if line != "" { // while line has smth indside
+					line := scanner.Text()                    // we got here everything that is read form stdin
+					line = strings.TrimSpace(line)            // remove whitespase and skip empty lines
+					line = strings.ReplaceAll(line, "\"", "") // removes all doublequotes and works with this input: "4400430180300003" 4400430180300003
+					if line != "" {                           // while line has smth indside
 						fields := strings.Fields(line) // splits by whitespaces so it splits a string into a slice of strings
 						cards = append(cards, fields...)
 					}
@@ -83,19 +83,31 @@ func main() {
 			if len(args) >= 4 { // arg 1: information; 2 and 3: brands or issuers; 4 and more are cards to be processed
 				// split here flags --brands=brands.txt and --issuers=issuers.txt by '=' and pass into information function as paths
 				brandsPath := ""
+				foundBrandsPath := false
 				issuersPath := ""
+				foundIssuersPath := false
 				str1 := args[1]
 				str2 := args[2]
 
 				for i, symbol := range args[1] {
 					if symbol == '=' && str1[:i] == "--brands" { // if before '=' the flag "--brands" found, we ensure that this is a brandsPath
 						brandsPath = str1[i+1:] // here is the rest that is after '=' that means the path itself
+						foundBrandsPath = true
 					}
+				}
+				if !foundBrandsPath {
+					fmt.Fprintln(os.Stderr, "Incorrect --brands flag found with [generate] function")
+					os.Exit(1)
 				}
 				for i, symbol := range args[2] {
 					if symbol == '=' && str2[:i] == "--issuers" { // if before '=' the flag "--issuers" found, we ensure that this is a issuersPath
 						issuersPath = str2[i+1:] // here is the rest that is after '=' that means the path itself
+						foundIssuersPath = true
 					}
+				}
+				if !foundIssuersPath {
+					fmt.Fprintln(os.Stderr, "Incorrect --issuers flag found with [generate] function")
+					os.Exit(1)
 				}
 
 				if args[3] == "--stdin" { // ./creditcard --brands.. --issuers.. --stdin and no args after

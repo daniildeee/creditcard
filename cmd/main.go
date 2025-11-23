@@ -151,9 +151,9 @@ func main() {
 
 					for _, info := range infos {
 						fmt.Fprintln(os.Stdout, info.CardNumber)
-						fmt.Fprintln(os.Stdout, "Correct: ", info.IsValid)
-						fmt.Fprintln(os.Stdout, "Card Brand", info.Brand)
-						fmt.Fprintln(os.Stdout, "Card Issuer", info.Issuer)
+						fmt.Fprintln(os.Stdout, "Correct:", info.IsValid)
+						fmt.Fprintln(os.Stdout, "Card Brand:", info.Brand)
+						fmt.Fprintln(os.Stdout, "Card Issuer:", info.Issuer)
 					}
 
 					if ok {

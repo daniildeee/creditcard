@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"creditcard/internal/generate"
 	"creditcard/internal/information"
+	"creditcard/internal/issue"
 	"creditcard/internal/validate"
 	"fmt"
 	"math/rand"
@@ -65,7 +66,7 @@ func main() {
 				os.Exit(0)
 			}
 			if len(args) > 2 {
-				fmt.Fprintln(os.Stderr, "Too many arguments passed, only single entry allowed")
+				fmt.Fprintln(os.Stderr, "Too many cards or flags provided with [generate] command")
 				os.Exit(1)
 			}
 			// if args[1] is a card so process by default
@@ -93,20 +94,22 @@ func main() {
 					if symbol == '=' && str1[:i] == "--brands" { // if before '=' the flag "--brands" found, we ensure that this is a brandsPath
 						brandsPath = str1[i+1:] // here is the rest that is after '=' that means the path itself
 						foundBrandsPath = true
+						break
 					}
 				}
 				if !foundBrandsPath {
-					fmt.Fprintln(os.Stderr, "Incorrect --brands flag found with [generate] function")
+					fmt.Fprintln(os.Stderr, "Incorrect --brands[Path] found with [information] command")
 					os.Exit(1)
 				}
 				for i, symbol := range args[2] {
 					if symbol == '=' && str2[:i] == "--issuers" { // if before '=' the flag "--issuers" found, we ensure that this is a issuersPath
 						issuersPath = str2[i+1:] // here is the rest that is after '=' that means the path itself
 						foundIssuersPath = true
+						break
 					}
 				}
 				if !foundIssuersPath {
-					fmt.Fprintln(os.Stderr, "Incorrect --issuers flag found with [generate] function")
+					fmt.Fprintln(os.Stderr, "Incorrect --issuers[Path] found with [information] command")
 					os.Exit(1)
 				}
 
@@ -168,6 +171,84 @@ func main() {
 				os.Exit(1)
 			}
 		case "issue":
+			if len(args) < 2 {
+				fmt.Fprintln(os.Stderr, "No flags or cards provided with [issue] command")
+				os.Exit(1)
+			}
+			if len(args) == 5 { // arg 1: information; 2 and 3: brands or issuers; 4 and more are cards to be processed
+				// split here flags --brands=brands.txt and --issuers=issuers.txt by '=' and pass into information function as paths
+				brandsPath := ""
+				foundBrandsPath := false
+				issuersPath := ""
+				foundIssuersPath := false
+				str1 := args[1]
+				str2 := args[2]
+
+				for i, symbol := range args[1] {
+					if symbol == '=' && str1[:i] == "--brands" { // if before '=' the flag "--brands" found, we ensure that this is a brandsPath
+						brandsPath = str1[i+1:] // here is the rest that is after '=' that means the path itself
+						foundBrandsPath = true
+						break
+					}
+				}
+				if !foundBrandsPath {
+					fmt.Fprintln(os.Stderr, "Incorrect --brands[Path] flag found with [issue] command")
+					os.Exit(1)
+				}
+				for i, symbol := range args[2] {
+					if symbol == '=' && str2[:i] == "--issuers" { // if before '=' the flag "--issuers" found, we ensure that this is an issuersPath
+						issuersPath = str2[i+1:] // here is the rest that is after '=' that means the path itself
+						foundIssuersPath = true
+						break
+					}
+				}
+				if !foundIssuersPath {
+					fmt.Fprintln(os.Stderr, "Incorrect --issuers[Path] flag found with [issue] command")
+					os.Exit(1)
+				}
+
+				str3 := args[3] // must be fourth in order
+				str4 := args[4] // must be fifth in order
+				brand := ""
+				issuer := ""
+				foundBrand := false
+				foundIssuer := false
+
+				for i, symbol := range args[3] {
+					if symbol == '=' && str3[:i] == "--brand" {
+						brand = str3[i+1:]
+						foundBrand = true
+						break
+					}
+				}
+				if !foundBrand {
+					fmt.Fprintln(os.Stderr, "Incorrect --brand[Name] flag found with [issue] command")
+					os.Exit(1)
+				}
+				for i, symbol := range args[4] {
+					if symbol == '=' && str4[:i] == "--issuer" {
+						issuer = str4[i+1:]
+						foundIssuer = true
+						break
+					}
+				}
+				if !foundIssuer {
+					fmt.Fprintln(os.Stderr, "Incorrect --issuer[Name] flag found with [issue] command")
+					os.Exit(1)
+				}
+
+				card, ok := issue.Issue(brandsPath, issuersPath, brand, issuer) // issue func will return random generated card with error status ok
+				if ok {
+					fmt.Fprintln(os.Stdout, card)
+					os.Exit(0)
+				} else {
+					os.Exit(1)
+				}
+
+			} else { // if 2,3,4 flags provided or more but not 5
+				fmt.Fprintln(os.Stderr, "Not enough or too much flags provided with [issue] command")
+				os.Exit(1)
+			}
 		default:
 			fmt.Fprintf(os.Stderr, "Incorrect command found: %v\n", arg)
 			os.Exit(1)

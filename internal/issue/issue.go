@@ -2,13 +2,14 @@ package issue
 
 import (
 	"bufio"
-	"creditcard/internal/generate"
-	"creditcard/internal/information"
 	"fmt"
 	"math/rand"
 	"os"
 	"strconv"
 	"strings"
+
+	"creditcard/internal/generate"
+	"creditcard/internal/information"
 )
 
 func Issue(brandsPath, issuersPath, brandF, issuerF string) (string, bool) {

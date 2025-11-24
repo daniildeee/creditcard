@@ -1,11 +1,12 @@
 package generate
 
 import (
-	"creditcard/internal/validate"
 	"fmt"
 	"os"
 	"sort"
 	"strconv"
+
+	"creditcard/internal/validate"
 )
 
 func Generate(card string) []string {

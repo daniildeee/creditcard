@@ -2,8 +2,9 @@ package information
 
 import (
 	"bufio"
-	"creditcard/internal/validate"
 	"os"
+
+	"creditcard/internal/validate"
 )
 
 type CardInfo struct {

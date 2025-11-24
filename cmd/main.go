@@ -2,14 +2,15 @@ package main
 
 import (
 	"bufio"
-	"creditcard/internal/generate"
-	"creditcard/internal/information"
-	"creditcard/internal/issue"
-	"creditcard/internal/validate"
 	"fmt"
 	"math/rand"
 	"os"
 	"strings"
+
+	"creditcard/internal/generate"
+	"creditcard/internal/information"
+	"creditcard/internal/issue"
+	"creditcard/internal/validate"
 )
 
 func main() {

@@ -21,10 +21,6 @@ Validates one or more credit card numbers using the **Luhn Algorithm**. It handl
     ./creditcard validate --stdin
     # Example: echo "4400430180300003 1234567890123456" | ./creditcard validate --stdin
     ```
-* **Example (Direct Arguments):**
-    ```bash
-    ./creditcard validate 4400430180300003 4400 4301 8030 0004
-    ```
 
 ---
 

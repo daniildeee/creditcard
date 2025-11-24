@@ -188,7 +188,7 @@ func Issue(brandsPath, issuersPath, brandF, issuerF string) (string, bool) {
 		randomIndex := rand.Intn(len(generatedCards))     // take random index from slice of cards
 		randomGeneratedCard = generatedCards[randomIndex] // card to be returned
 	} else { // if not, so you
-		fmt.Fprintln(os.Stderr, "Specified --brand[Name] or --issuer[Name] are NOT FOUND in --brands[Path] or --issuers[Path]")
+		fmt.Fprintln(os.Stderr, "Specified --brand[Name] or --issuer[Name] are NOT FOUND in --brands[Path] or --issuers[Path].")
 		IsEverythingOK = false
 	}
 

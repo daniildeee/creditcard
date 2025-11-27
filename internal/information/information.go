@@ -148,12 +148,8 @@ func GetInfo(brandsPath string, issuersPath string, cards ...string) ([]CardInfo
 			isValid = "yes"
 		} else {
 			isValid = "no"
-			if !foundBrand {
-				brand = "-"
-			}
-			if !foundIssuer {
-				issuer = "-"
-			}
+			brand = "-"
+			issuer = "-"
 			IsEverythingOK = false
 		}
 
